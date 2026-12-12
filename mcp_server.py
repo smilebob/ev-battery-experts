@@ -31,7 +31,8 @@ def analyze_battery(
     annual_km: Optional[float] = None,
     forecast_years: int = 3,
     min_delta: float = 40.0,
-    vin: Optional[str] = None
+    vin: Optional[str] = None,
+    nominal_kwh: Optional[float] = None
 ) -> Dict[str, Any]:
     """
     Analyzes EV charging session telemetry (CSV), filters discretization noise,
@@ -46,6 +47,7 @@ def analyze_battery(
         forecast_years: Number of years for predictive degradation forecasting (default 3).
         min_delta: Minimum SoC variation % to admit charge session into model (default 40.0).
         vin: Optional 17-character Vehicle Identification Number.
+        nominal_kwh: Optional factory nominal usable capacity in kWh for SOH baseline C0.
     """
     path = Path(csv_path)
     if not path.exists():
@@ -56,7 +58,8 @@ def analyze_battery(
         lang=lang,
         annual_km=annual_km,
         forecast_years=forecast_years,
-        vin=vin
+        vin=vin,
+        nominal_kwh=nominal_kwh
     )
 
     clean_df = analyzer.load_data(path)
@@ -116,6 +119,7 @@ def generate_inspection_certificate(
     vin: Optional[str] = None,
     lang: str = "fr",
     min_delta: float = 40.0,
+    nominal_kwh: Optional[float] = None,
     private_key_path: Optional[str] = None
 ) -> Dict[str, Any]:
     """
@@ -128,13 +132,14 @@ def generate_inspection_certificate(
         vin: Optional 17-character Vehicle Identification Number.
         lang: Language of the certificate ('fr', 'en', 'es').
         min_delta: Minimum SoC variation % to admit charge session into model (default 40.0).
+        nominal_kwh: Optional factory nominal usable capacity in kWh for SOH baseline C0.
         private_key_path: Optional path to custom ECDSA private key PEM file.
     """
     path = Path(csv_path)
     if not path.exists():
         return {"error": f"File '{csv_path}' does not exist."}
 
-    analyzer = SOHAnalyzer(min_delta_soc=min_delta, lang=lang, vin=vin)
+    analyzer = SOHAnalyzer(min_delta_soc=min_delta, lang=lang, vin=vin, nominal_kwh=nominal_kwh)
     clean_df = analyzer.load_data(path)
     result = analyzer.analyze(clean_df)
 

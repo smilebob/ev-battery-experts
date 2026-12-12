@@ -18,10 +18,6 @@ def calculate_dataset_hash(file_path: Path) -> str:
     return sha.hexdigest()
 
 
-def compute_health_grade(soh: float, dc_pct: float, std_dev: float) -> Tuple_Grade:
-    pass
-
-
 class Tuple_Grade:
     def __init__(self, grade: str, color: str, description: str):
         self.grade = grade

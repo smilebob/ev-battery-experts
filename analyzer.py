@@ -82,6 +82,7 @@ class SOHAnalyzer:
         annual_km: Optional[float] = None,
         forecast_years: int = 3,
         vin: Optional[str] = None,
+        nominal_kwh: Optional[float] = None,
     ):
         self.custom_mapping = custom_mapping or {}
         self.min_delta_soc = min_delta_soc
@@ -90,6 +91,7 @@ class SOHAnalyzer:
         self.custom_annual_km = annual_km
         self.forecast_years = forecast_years
         self.vin = vin
+        self.nominal_kwh = nominal_kwh
 
     def detect_columns(self, df: pd.DataFrame) -> Dict[str, str]:
         cols = {c.strip().lower(): c for c in df.columns}
@@ -284,9 +286,12 @@ class SOHAnalyzer:
         if len(df_filtered) < 3:
             raise ValueError("Insufficient qualified charging sessions to model SOH trajectory.")
 
-        # Baseline capacity C0
-        early_subset = df_filtered.head(max(5, int(len(df_filtered) * 0.12)))
-        initial_capacity = float(early_subset["capacity_raw"].median())
+        # Baseline capacity C0 (user factory nominal override or empirical early subset median)
+        if self.nominal_kwh is not None and self.nominal_kwh > 0:
+            initial_capacity = float(self.nominal_kwh)
+        else:
+            early_subset = df_filtered.head(max(5, int(len(df_filtered) * 0.12)))
+            initial_capacity = float(early_subset["capacity_raw"].median())
 
         df_filtered["soh_raw"] = (df_filtered["capacity_raw"] / initial_capacity) * 100.0
 

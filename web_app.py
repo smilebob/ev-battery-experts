@@ -84,7 +84,8 @@ async def process_analysis(
     lang: str = Form("fr"),
     annual_km: Optional[float] = Form(None),
     forecast_years: int = Form(3),
-    min_delta: Optional[float] = Form(None)
+    min_delta: Optional[float] = Form(None),
+    nominal_kwh: Optional[float] = Form(None)
 ):
     with Session(engine) as session:
         cfg = session.get(AppConfig, 1) or AppConfig()
@@ -102,7 +103,8 @@ async def process_analysis(
             lang=lang,
             annual_km=annual_km,
             forecast_years=forecast_years,
-            vin=vin.strip().upper() if vin else None
+            vin=vin.strip().upper() if vin else None,
+            nominal_kwh=nominal_kwh if (nominal_kwh is not None and nominal_kwh > 0) else None
         )
         clean_df = analyzer.load_data(tmp_csv_path)
         result = analyzer.analyze(clean_df)
@@ -179,7 +181,8 @@ async def api_analyze_battery(
     lang: str = Form("en", description="Language: 'en', 'fr', 'es'"),
     annual_km: Optional[float] = Form(None, description="Projected annual mileage in km"),
     forecast_years: int = Form(3, description="Degradation projection horizon in years"),
-    min_delta: Optional[float] = Form(None, description="Minimum SoC variation % (default 40.0, or configured system default)")
+    min_delta: Optional[float] = Form(None, description="Minimum SoC variation % (default 40.0, or configured system default)"),
+    nominal_kwh: Optional[float] = Form(None, description="Optional factory nominal usable capacity in kWh for SOH baseline C0")
 ):
     """
     Ingests charging logs, fits Gaussian LOWESS curves, and returns structured SOH metrics,
@@ -200,7 +203,8 @@ async def api_analyze_battery(
             lang=lang,
             annual_km=annual_km,
             forecast_years=forecast_years,
-            vin=vin.strip().upper() if vin else None
+            vin=vin.strip().upper() if vin else None,
+            nominal_kwh=nominal_kwh if (nominal_kwh is not None and nominal_kwh > 0) else None
         )
         clean_df = analyzer.load_data(tmp_csv_path)
         result = analyzer.analyze(clean_df)

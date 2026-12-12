@@ -59,6 +59,12 @@ def main():
         help="Minimum battery %% variation to qualify a charge session (default: 40)",
     )
     parser.add_argument(
+        "--nominal-kwh",
+        type=float,
+        default=None,
+        help="Factory nominal usable capacity in kWh for SOH baseline C0 (e.g. 60.5 for Tesla CATL 60 LFP; default: auto-estimated from earliest charges)",
+    )
+    parser.add_argument(
         "--annual-km",
         type=float,
         default=None,
@@ -162,6 +168,7 @@ def main():
         annual_km=args.annual_km,
         forecast_years=args.forecast_years,
         vin=normalized_vin,
+        nominal_kwh=args.nominal_kwh,
     )
 
     try:

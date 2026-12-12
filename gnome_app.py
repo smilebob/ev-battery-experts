@@ -163,6 +163,12 @@ class EvBatteryGnomeWindow(Adw.ApplicationWindow):
         self.spin_min_delta.set_value(40.0)
         grp_params.add(self.spin_min_delta)
 
+        # Optional Nominal Factory Capacity EntryRow
+        self.entry_nominal_kwh = Adw.EntryRow()
+        self.entry_nominal_kwh.set_title("Capacité Nominale Usine (kWh, Optionnel — ex: 60.5)")
+        self.entry_nominal_kwh.set_text("")
+        grp_params.add(self.entry_nominal_kwh)
+
         # Action Button: Run Analysis
         self.btn_analyze = Gtk.Button(label="Lancer l'Analyse Télémétrique")
         self.btn_analyze.add_css_class("suggested-action")
@@ -236,6 +242,12 @@ class EvBatteryGnomeWindow(Adw.ApplicationWindow):
 
         min_delta = float(self.spin_min_delta.get_value())
 
+        nominal_str = self.entry_nominal_kwh.get_text().strip().replace(",", ".")
+        try:
+            nominal_kwh = float(nominal_str) if nominal_str else None
+        except ValueError:
+            nominal_kwh = None
+
         def worker():
             try:
                 analyzer = SOHAnalyzer(
@@ -243,7 +255,8 @@ class EvBatteryGnomeWindow(Adw.ApplicationWindow):
                     lang=lang,
                     annual_km=annual_km,
                     forecast_years=forecast_years,
-                    vin=vin
+                    vin=vin,
+                    nominal_kwh=nominal_kwh,
                 )
                 df = analyzer.load_data(self.selected_csv_path)
                 result = analyzer.analyze(df)
